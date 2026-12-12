@@ -253,6 +253,15 @@ class TestDataAndPage(unittest.TestCase):
                 self.assertIn("source", self.rates[key])
                 self.assertTrue(self.rates[key]["url"].startswith("https://"))
 
+    def test_every_element_the_script_reads_exists(self):
+        ids = set(re.findall(r'id="([A-Za-z0-9_-]+)"', self.html))
+        script = re.search(r"<script>(.*)</script>", self.html, re.S).group(1)
+        referenced = set(re.findall(r'\$\("([A-Za-z0-9_-]+)"\)', script))
+        self.assertTrue(referenced, "the page script reads no element by id")
+        self.assertEqual(referenced - ids, set(), "the script reads an id the page does not have")
+        duplicates = {i for i in ids if self.html.count('id="%s"' % i) > 1}
+        self.assertEqual(duplicates, set(), "duplicate ids")
+
     def test_page_offers_the_free_tools_and_the_paid_app(self):
         self.assertIn("https://dutystack.pages.dev/", self.html)
         self.assertIn("$12/month", self.html)
