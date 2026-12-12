@@ -141,7 +141,25 @@ It prices **one SKU per run**. A purchase order with several SKUs, each with its
 - Section 321 / de minimis, which has been suspended since 29 August 2025
 - a tariff-shock scenario, and a report you can send a partner
 
-Those are in [DutyStack's 13 free online calculators](https://dutystack.pages.dev/) — among them [the Amazon FBA landed cost calculator](https://dutystack.pages.dev/amazon-fba-landed-cost-calculator), [MPF & HMF](https://dutystack.pages.dev/mpf-hmf-calculator), [Section 301](https://dutystack.pages.dev/section-301-tariff-calculator), [AD/CVD](https://dutystack.pages.dev/ad-cvd-duty-calculator), [USMCA vs China 301](https://dutystack.pages.dev/usmca-vs-china-301-calculator) and [sourcing by country](https://dutystack.pages.dev/sourcing-country-comparison-calculator) — and in the paid app: several SKUs on one entry, the full duty stack, a scenario, and a partner-ready report for **$12/month** ([dutystack.pages.dev](https://dutystack.pages.dev/), or buy at [gumroad.com/l/dutystack-pro](https://gjsdly.gumroad.com/l/dutystack-pro)).
+Those are in [DutyStack's 13 free online calculators](https://dutystack.pages.dev/) — each one no account and no card:
+
+| Free online calculator | What it adds to this file |
+|---|---|
+| [Amazon FBA landed cost](https://dutystack.pages.dev/amazon-fba-landed-cost-calculator) | the same order, with the FBA fee ladder and a walk from FOB to list |
+| [Amazon FBA tariff & margin](https://dutystack.pages.dev/amazon-fba-tariff-margin-calculator) | six product shapes side by side, and the tariff-shock view |
+| [US import duty 2026](https://dutystack.pages.dev/us-import-duty-calculator-2026) | the duty stack by HTS line, before any pricing |
+| [MPF & HMF](https://dutystack.pages.dev/mpf-hmf-calculator) | the two CBP user fees alone, with the floor and cap curve |
+| [Section 301 — China](https://dutystack.pages.dev/section-301-tariff-calculator) | which list a line sits on, and the four-year-review increases |
+| [China 301 by product](https://dutystack.pages.dev/china-301-product-tariff-calculator) | the same question asked from the product side |
+| [Section 232](https://dutystack.pages.dev/section-232-tariff-calculator) | steel, aluminium and the derivative list |
+| [AD/CVD](https://dutystack.pages.dev/ad-cvd-duty-calculator) | the cash deposit, the review cycle and the carry cost |
+| [De minimis / Section 321](https://dutystack.pages.dev/de-minimis-section-321-calculator) | what the suspended $800 exemption used to save |
+| [USMCA vs China 301](https://dutystack.pages.dev/usmca-vs-china-301-calculator) | the same good from Canada or Mexico, duty and MPF included |
+| [USMCA RVC origin](https://dutystack.pages.dev/usmca-rvc-origin-calculator) | whether the good originates at all |
+| [Sourcing by country](https://dutystack.pages.dev/sourcing-country-comparison-calculator) | the landed cost of one product from several origins |
+| [E-commerce import duty](https://dutystack.pages.dev/ecommerce-import-duty-calculator) | small-parcel entry, informal vs formal |
+
+The paid app does what one file cannot: **several SKUs on one entry**, each with its own HTS line and share of the freight, the full duty stack, a tariff-shock scenario, and a partner-ready report — **$12/month** at [dutystack.pages.dev](https://dutystack.pages.dev/) or [gumroad.com/l/dutystack-pro](https://gjsdly.gumroad.com/l/dutystack-pro).
 
 This repository is free and MIT-licensed on purpose: take it apart, change the rates to your broker's, ship it inside your own tooling.
 
