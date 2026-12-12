@@ -127,7 +127,7 @@ The six orders above are not hand-worked examples. They are the output of [DutyS
 | Charger from Mexico | $7.54 | $20.49 | $5.55 | 26.44% |
 
 ```bash
-python3 tests/test_landedcost.py     # 38 tests: rules, price solver, page JS, CLI
+python3 tests/test_landedcost.py     # 39 tests: rules, price solver, page JS, CLI
 ```
 
 The page's JavaScript is run through QuickJS in that suite and checked against the same figures, so `index.html` cannot quietly disagree with the CLI.
