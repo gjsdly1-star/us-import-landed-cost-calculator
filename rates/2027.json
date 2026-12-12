@@ -1,0 +1,62 @@
+{
+  "checked": "2026-12-06",
+  "fiscal_year": 2027,
+  "currency": "USD",
+  "notes": [
+    "US customs value is the FOB goods value. International freight and insurance are part of the landed cost but not of the duty base.",
+    "Every rate here is a published schedule or a notice. AD/CVD and Section 232 rates are not in this file: they belong to a case record or a proclamation, so the calculator asks you to type the rate your entry summary shows.",
+    "This file is the single source of truth for landedcost.py and index.html. tests/test_landedcost.py fails if the HTML stops matching it."
+  ],
+  "mpf": {
+    "rate_pct": 0.3464,
+    "min": 34.58,
+    "max": 670.86,
+    "applies_to": "entered value of a formal entry",
+    "source": "CBP Dec. 26-14, 91 FR 48398 (31 July 2026) — customs user fees adjusted for inflation in fiscal year 2027: 0.3464% with the FY2027 floor $34.58 and cap $670.86, effective 1 October 2026",
+    "url": "https://www.federalregister.gov/documents/2026/07/31/2026-15530/customs-user-fees-to-be-adjusted-for-inflation-in-fiscal-year-2027"
+  },
+  "hmf": {
+    "rate_pct": 0.125,
+    "applies_to": "entered value of cargo unladen from a vessel",
+    "source": "19 CFR 24.24 — harbour maintenance fee, 0.125%, vessel cargo only",
+    "url": "https://www.ecfr.gov/current/title-19/chapter-I/part-24/subpart-A/section-24.24"
+  },
+  "informal_entry": {
+    "automated": 2.77,
+    "manual": 8.3,
+    "prepared_by_cbp": 12.45,
+    "formal_manual_surcharge": 4.15,
+    "max_shipment_value": 2500,
+    "max_chapter99_article_value": 250,
+    "source": "CBP Dec. 26-14, 91 FR 48398 (2026-07-31), Table 2 under 19 CFR 24.23; informal entry limits at 19 CFR 143.21(a)",
+    "url": "https://www.federalregister.gov/documents/2026/07/31/2026-15530/customs-user-fees-to-be-adjusted-for-inflation-in-fiscal-year-2027"
+  },
+  "section_301_china": {
+    "lists_1_3_pct": 25,
+    "list_4a_pct": 7.5,
+    "list_4b": "suspended — never added",
+    "four_year_review_pct": [25, 50, 100],
+    "source": "USTR China Section 301 actions — 25% Lists 1-3, 7.5% List 4A, List 4B suspended, 25/50/100% on the four-year-review lines",
+    "url": "https://ustr.gov/issue-areas/enforcement/section-301-investigations/tariff-actions"
+  },
+  "section_301_forced_labor": {
+    "since": "2026-07-24",
+    "structure": "10% or 12.5% on top of MFN for 60 economies; the EU and Taiwan are lifted to 10% in total, Japan, Korea and Switzerland to 12.5% in total; Section 232 goods are exempt",
+    "source": "91 FR 47318 (28 July 2026), notice of actions in the Section 301 investigation",
+    "url": "https://www.federalregister.gov/documents/2026/07/28/2026-15181/notice-of-actions-in-section-301-investigations-of-acts-policies-and-practices-of-various-economies"
+  },
+  "section_232": {
+    "rates_pct": [15, 25, 50],
+    "source": "Proclamation 10947 (3 June 2025) and the BIS derivative list — the rate in force appears in USITC HTS Chapter 99",
+    "url": "https://hts.usitc.gov/"
+  },
+  "ad_cvd": {
+    "basis": "entered value",
+    "source": "CBP AD/CVD — the cash deposit rate comes from the Commerce order covering your scope and the exporter",
+    "url": "https://www.cbp.gov/trade/priority-issues/adcvd"
+  },
+  "mfn": {
+    "source": "USITC Harmonized Tariff Schedule — the general (MFN) rate of the HTS line you enter",
+    "url": "https://hts.usitc.gov/"
+  }
+}

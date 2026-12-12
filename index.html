@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>US import landed cost &amp; Amazon FBA price calculator — FY2027 duty, MPF, HMF</title>
+<meta name="description" content="Free landed-cost calculator for US importers: FY2027 MPF and HMF, MFN duty, China Section 301, the 2026 forced-labour layer, then the Amazon FBA list price for a target margin. No account, no tracking, runs in your browser.">
+<link rel="canonical" href="https://github.com/gjsdly1-star/us-import-landed-cost-calculator">
+<style>
+  :root {
+    --ink: #12161c; --muted: #5c6673; --line: #dfe4ea; --bg: #f7f8fa;
+    --card: #fff; --accent: #1f6feb; --accent-ink: #fff; --warn: #8a5300;
+    --warn-bg: #fff6e0; --good: #0b6b3a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+         color: var(--ink); background: var(--bg); }
+  header { padding: 28px 20px 8px; max-width: 1080px; margin: 0 auto; }
+  h1 { font-size: 1.5rem; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .lede { color: var(--muted); margin: 0 0 4px; max-width: 62ch; }
+  .stamp { font-size: .8rem; color: var(--muted); margin-top: 8px; }
+  main { max-width: 1080px; margin: 0 auto; padding: 16px 20px 48px; display: grid;
+         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 780px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  h2 { font-size: 1rem; margin: 0 0 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  fieldset { border: 0; padding: 0; margin: 0 0 14px; }
+  legend { font-weight: 600; font-size: .85rem; padding: 0 0 6px; color: var(--ink); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  label { display: block; font-size: .82rem; color: var(--muted); margin-bottom: 4px; }
+  input, select { width: 100%; padding: 8px 10px; font-size: .95rem; border: 1px solid var(--line);
+                  border-radius: 8px; background: #fff; color: var(--ink); font-variant-numeric: tabular-nums; }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .presets button { font-size: .78rem; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line);
+                    background: #fff; color: var(--ink); cursor: pointer; }
+  .presets button:hover { border-color: var(--accent); color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 6px 0; font-size: .9rem; border-bottom: 1px solid #eef1f4; }
+  th { color: var(--muted); font-weight: 500; }
+  td.num, th.num { text-align: right; }
+  tr.total td { font-weight: 700; border-bottom: 0; padding-top: 10px; }
+  .big { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.02em; }
+  .price { color: var(--good); }
+  .kicker { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .note { font-size: .82rem; color: var(--muted); margin: 10px 0 0; }
+  .warn { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 8px 10px;
+          font-size: .82rem; margin-top: 10px; }
+  .warn p { margin: 0 0 4px; }
+  .warn p:last-child { margin: 0; }
+  footer { max-width: 1080px; margin: 0 auto; padding: 0 20px 48px; color: var(--muted); font-size: .82rem; }
+  footer a { color: var(--accent); }
+  .cta { margin-top: 14px; padding: 12px 20px; border-radius: 10px; border: 1px solid var(--line);
+         background: #f2f6ff; font-size: .86rem; }
+  .cta a { color: var(--accent); font-weight: 600; }
+  .bars { margin-top: 6px; }
+  .bar { display: flex; align-items: center; gap: 8px; font-size: .78rem; color: var(--muted); margin-top: 4px; }
+  .bar span.fill { display: block; height: 6px; border-radius: 3px; background: var(--accent); }
+  .bar span.track { flex: 1; background: #eef1f4; border-radius: 3px; overflow: hidden; }
+</style>
+</head>
+<body>
+<header>
+  <h1>US import landed cost &amp; Amazon FBA price</h1>
+  <p class="lede">What a unit really costs once the goods, freight, every duty layer and the CBP entry fees are added up — and what the listing must say to keep your margin.</p>
+  <p class="stamp">FY2027 MPF and HMF · MFN duty · China Section 301 · the 2026 Section 301 forced-labour layer · Amazon FBA. Rates checked 2026-12-06. Runs entirely in this page.</p>
+</header>
+
+<main>
+  <section>
+    <h2>The order</h2>
+    <div class="presets" id="presets"></div>
+    <fieldset>
+      <legend>Goods</legend>
+      <div class="row">
+        <div><label for="fob">FOB price a unit (USD)</label><input id="fob" type="number" min="0" step="0.01" value="4.20"></div>
+        <div><label for="units">Units in the order</label><input id="units" type="number" min="1" step="1" value="1000"></div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Duty on the HTS line</legend>
+      <div class="row">
+        <div><label for="mfn">MFN (general) rate, %</label><input id="mfn" type="number" min="0" step="0.1" value="2.6"></div>
+        <div><label for="s301">China Section 301, %</label>
+          <select id="s301">
+            <option value="0">0 — List 4B (suspended) or unlisted</option>
+            <option value="7.5">7.5 — List 4A</option>
+            <option value="25" selected>25 — Lists 1–3</option>
+            <option value="50">50 — four-year review increase</option>
+            <option value="100">100 — four-year review increase</option>
+          </select></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div><label for="origin">Country of origin</label><select id="origin"></select></div>
+        <div><label for="s232">Section 232 rate, %</label><input id="s232" type="number" min="0" step="1" value="0"></div>
+      </div>
+      <p class="note" id="originNote"></p>
+    </fieldset>
+    <fieldset>
+      <legend>Getting it here</legend>
+      <div class="row">
+        <div><label for="freight">Freight for the order (USD)</label><input id="freight" type="number" min="0" step="1" value="1850"></div>
+        <div><label for="mode">Mode</label><select id="mode"><option value="ocean" selected>Ocean (pays HMF)</option><option value="air">Air (no HMF)</option></select></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div><label for="broker">Broker fee (USD)</label><input id="broker" type="number" min="0" step="1" value="150"></div>
+        <div><label for="other">Other entry fees (USD)</label><input id="other" type="number" min="0" step="1" value="85"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div><label for="insurance">Cargo insurance, % of goods + freight</label><input id="insurance" type="number" min="0" step="0.1" value="0.4"></div>
+        <div><label for="entry">CBP entry</label><select id="entry">
+          <option value="formal" selected>Formal entry</option>
+          <option value="informal_auto">Informal, electronic ($2.77)</option>
+          <option value="informal_manual">Informal, manual ($8.30)</option>
+        </select></div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Selling it</legend>
+      <div class="row">
+        <div><label for="channel">Channel</label><select id="channel">
+          <option value="amazon_fba" selected>Amazon FBA</option>
+          <option value="amazon_fbm">Amazon FBM</option>
+          <option value="shopify">Shopify / DTC card</option>
+          <option value="etsy">Etsy</option>
+          <option value="wholesale">Wholesale / B2B</option>
+        </select></div>
+        <div><label for="fbaFee">FBA fulfilment fee a unit (USD)</label><input id="fbaFee" type="number" min="0" step="0.01" value="4.75"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div><label for="marginPct">Target margin, % of the sale</label><input id="marginPct" type="number" min="0" max="80" step="1" value="25"></div>
+        <div><label for="retail">A price you are considering (optional)</label><input id="retail" type="number" min="0" step="0.01" placeholder="leave empty"></div>
+      </div>
+    </fieldset>
+  </section>
+
+  <section>
+    <h2>What it costs</h2>
+    <p class="kicker">Landed cost a unit</p>
+    <p class="big" id="landed">—</p>
+    <table id="costTable"></table>
+    <div id="bars" class="bars"></div>
+    <div id="warnings"></div>
+
+    <h2 style="margin-top:22px">What to charge</h2>
+    <p class="kicker" id="priceLabel">List price for the target margin</p>
+    <p class="big price" id="price">—</p>
+    <table id="priceTable"></table>
+    <div id="ladderWrap" style="margin-top:14px">
+      <table id="ladder"></table>
+    </div>
+
+    <div class="cta">
+      One SKU at a time here. <a href="https://dutystack.pages.dev/amazon-fba-tariff-margin-calculator">13 free calculators</a> and the full app — several SKUs on one entry, AD/CVD deposits, USMCA vs China sourcing, a tariff-shock scenario, a partner report — are at <a href="https://dutystack.pages.dev/">dutystack.pages.dev</a>. Pro is $12/month.
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Planning estimate, not a customs entry and not legal advice. The rate on your entry summary, and your broker's classification of the HTS line, govern. Sources for every rate are in <a href="rates/2027.json">rates/2027.json</a>; the same arithmetic runs in <a href="landedcost.py">landedcost.py</a>.</p>
+</footer>
+
+<script>
+/* BEGIN RATES */
+const RATES = {
+  "checked": "2026-12-06",
+  "fiscal_year": 2027,
+  "currency": "USD",
+  "notes": [
+    "US customs value is the FOB goods value. International freight and insurance are part of the landed cost but not of the duty base.",
+    "Every rate here is a published schedule or a notice. AD/CVD and Section 232 rates are not in this file: they belong to a case record or a proclamation, so the calculator asks you to type the rate your entry summary shows.",
+    "This file is the single source of truth for landedcost.py and index.html. tests/test_landedcost.py fails if the HTML stops matching it."
+  ],
+  "mpf": {
+    "rate_pct": 0.3464,
+    "min": 34.58,
+    "max": 670.86,
+    "applies_to": "entered value of a formal entry",
+    "source": "CBP Dec. 26-14, 91 FR 48398 (31 July 2026) — customs user fees adjusted for inflation in fiscal year 2027: 0.3464% with the FY2027 floor $34.58 and cap $670.86, effective 1 October 2026",
+    "url": "https://www.federalregister.gov/documents/2026/07/31/2026-15530/customs-user-fees-to-be-adjusted-for-inflation-in-fiscal-year-2027"
+  },
+  "hmf": {
+    "rate_pct": 0.125,
+    "applies_to": "entered value of cargo unladen from a vessel",
+    "source": "19 CFR 24.24 — harbour maintenance fee, 0.125%, vessel cargo only",
+    "url": "https://www.ecfr.gov/current/title-19/chapter-I/part-24/subpart-A/section-24.24"
+  },
+  "informal_entry": {
+    "automated": 2.77,
+    "manual": 8.3,
+    "prepared_by_cbp": 12.45,
+    "formal_manual_surcharge": 4.15,
+    "max_shipment_value": 2500,
+    "max_chapter99_article_value": 250,
+    "source": "CBP Dec. 26-14, 91 FR 48398 (2026-07-31), Table 2 under 19 CFR 24.23; informal entry limits at 19 CFR 143.21(a)",
+    "url": "https://www.federalregister.gov/documents/2026/07/31/2026-15530/customs-user-fees-to-be-adjusted-for-inflation-in-fiscal-year-2027"
+  },
+  "section_301_china": {
+    "lists_1_3_pct": 25,
+    "list_4a_pct": 7.5,
+    "list_4b": "suspended — never added",
+    "four_year_review_pct": [
+      25,
+      50,
+      100
+    ],
+    "source": "USTR China Section 301 actions — 25% Lists 1-3, 7.5% List 4A, List 4B suspended, 25/50/100% on the four-year-review lines",
+    "url": "https://ustr.gov/issue-areas/enforcement/section-301-investigations/tariff-actions"
+  },
+  "section_301_forced_labor": {
+    "since": "2026-07-24",
+    "structure": "10% or 12.5% on top of MFN for 60 economies; the EU and Taiwan are lifted to 10% in total, Japan, Korea and Switzerland to 12.5% in total; Section 232 goods are exempt",
+    "source": "91 FR 47318 (28 July 2026), notice of actions in the Section 301 investigation",
+    "url": "https://www.federalregister.gov/documents/2026/07/28/2026-15181/notice-of-actions-in-section-301-investigations-of-acts-policies-and-practices-of-various-economies"
+  },
+  "section_232": {
+    "rates_pct": [
+      15,
+      25,
+      50
+    ],
+    "source": "Proclamation 10947 (3 June 2025) and the BIS derivative list — the rate in force appears in USITC HTS Chapter 99",
+    "url": "https://hts.usitc.gov/"
+  },
+  "ad_cvd": {
+    "basis": "entered value",
+    "source": "CBP AD/CVD — the cash deposit rate comes from the Commerce order covering your scope and the exporter",
+    "url": "https://www.cbp.gov/trade/priority-issues/adcvd"
+  },
+  "mfn": {
+    "source": "USITC Harmonized Tariff Schedule — the general (MFN) rate of the HTS line you enter",
+    "url": "https://hts.usitc.gov/"
+  }
+};
+/* END RATES */
+
+const ORIGINS = {
+  "CN": { label: "China", mode: "flat", rate: 12.5, note: "China Section 301 list duty stacks on top." },
+  "VN": { label: "Vietnam", mode: "flat", rate: 12.5, note: "" },
+  "TH": { label: "Thailand", mode: "flat", rate: 12.5, note: "" },
+  "MY": { label: "Malaysia", mode: "flat", rate: 10, note: "" },
+  "ID": { label: "Indonesia", mode: "flat", rate: 10, note: "" },
+  "IN": { label: "India", mode: "flat", rate: 10, note: "" },
+  "BD": { label: "Bangladesh", mode: "flat", rate: 10, note: "" },
+  "KH": { label: "Cambodia", mode: "flat", rate: 10, note: "" },
+  "PK": { label: "Pakistan", mode: "flat", rate: 10, note: "" },
+  "GB": { label: "United Kingdom", mode: "flat", rate: 10, note: "" },
+  "MX": { label: "Mexico", mode: "flat", rate: 10, note: "USMCA duty-free goods are exempt — pick “Exempt” if you claim USMCA." },
+  "CA": { label: "Canada", mode: "flat", rate: 10, note: "USMCA duty-free goods are exempt — pick “Exempt” if you claim USMCA." },
+  "EU": { label: "European Union", mode: "topup", combined: 10, note: "The layer tops MFN up to 10% in total." },
+  "JP": { label: "Japan", mode: "topup", combined: 12.5, note: "The layer tops MFN up to 12.5% in total." },
+  "KR": { label: "South Korea", mode: "topup", combined: 12.5, note: "The layer tops MFN up to 12.5% in total." },
+  "TW": { label: "Taiwan", mode: "topup", combined: 10, note: "The layer tops MFN up to 10% in total." },
+  "O12": { label: "Other covered origin (12.5%)", mode: "flat", rate: 12.5, note: "Check the current USTR list for the exact rate." },
+  "XX": { label: "Exempt — 232 / USMCA / no action", mode: "none", rate: 0, note: "Section 232 goods, USMCA duty-free CA/MX goods and origins outside the action pay no forced-labour layer." },
+  "OT": { label: "Other — not covered (check)", mode: "none", rate: 0, note: "Outside the action as far as this build knows. Check the list before you rely on 0%." }
+};
+
+const CHANNELS = {
+  amazon_fba: { label: "Amazon FBA", pct: 15, fixed: 0, fulfillment: true },
+  amazon_fbm: { label: "Amazon FBM", pct: 15, fixed: 0, fulfillment: false },
+  shopify: { label: "Shopify / DTC card", pct: 2.9, fixed: 0.30, fulfillment: false },
+  etsy: { label: "Etsy", pct: 9.5, fixed: 0.25, fulfillment: false },
+  wholesale: { label: "Wholesale / B2B", pct: 0, fixed: 0, fulfillment: false }
+};
+
+const PRESETS = {
+  "Charger, China List 3": { fob: 4.20, units: 1000, mfn: 2.6, s301: 25, origin: "CN", freight: 1850, fbaFee: 4.75 },
+  "Kitchen item, List 3": { fob: 9.60, units: 600, mfn: 3.4, s301: 25, origin: "CN", freight: 1850, fbaFee: 6.10 },
+  "T-shirt, List 4A": { fob: 6.80, units: 1200, mfn: 16.5, s301: 7.5, origin: "CN", freight: 1850, fbaFee: 4.95 },
+  "Toy, List 4B": { fob: 7.50, units: 1500, mfn: 0, s301: 0, origin: "CN", freight: 1850, fbaFee: 5.60 },
+  "Same T-shirt, Vietnam": { fob: 7.10, units: 1200, mfn: 16.5, s301: 0, origin: "VN", freight: 1850, fbaFee: 4.95 },
+  "Charger, Mexico": { fob: 4.90, units: 1000, mfn: 0, s301: 0, origin: "MX", freight: 1850, fbaFee: 4.75 }
+};
+
+const $ = (id) => document.getElementById(id);
+const EPS = 1e-9;
+const round2 = (v) => Math.round((v + (v >= 0 ? EPS : -EPS)) * 100) / 100;
+const money = (v) => (v === null || !isFinite(v)) ? "—"
+  : (v < 0 ? "-$" : "$") + Math.abs(round2(v)).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const pct = (v, d = 1) => (v === null ? "—" : v.toFixed(d) + "%");
+const num = (el, fb = 0) => { const v = parseFloat(el.value); return isFinite(v) ? v : fb; };
+
+function roundUp99(v) {
+  let p = Math.floor(v) + 0.99;
+  while (p + 1e-9 < v) p += 1;
+  return round2(p);
+}
+
+function forcedLabor(originId, mfn, s232) {
+  const o = ORIGINS[originId] || ORIGINS.OT;
+  if (s232 > 0) return { rate: 0, mode: "s232-exempt", note: "Section 232 goods are exempt from the forced-labour layer; the 232 rate applies instead." };
+  if (o.mode === "flat") return { rate: o.rate, mode: "flat", note: o.note };
+  if (o.mode === "topup") return { rate: Math.max(0, o.combined - mfn), mode: "topup", note: o.note };
+  return { rate: 0, mode: "none", note: o.note };
+}
+
+/* The arithmetic takes plain values, so it can be driven from the page, from a
+   test, or from a console without a DOM. */
+function quoteFrom(v) {
+  const fob = Math.max(0, v.fob || 0);
+  const units = Math.max(1, v.units || 1);
+  const mfn = Math.max(0, v.mfn || 0);
+  const s301 = Math.max(0, v.s301 || 0);
+  const s232 = Math.max(0, v.s232 || 0);
+  const origin = v.origin || "OT";
+  const freight = Math.max(0, v.freight || 0);
+  const insurancePct = Math.max(0, v.insurancePct || 0);
+  const broker = Math.max(0, v.broker || 0);
+  const otherFees = Math.max(0, v.otherFees || 0);
+  const mode = v.mode || "ocean";
+  const entry = v.entry || "formal";
+
+  const goods = fob * units;
+  const fl = forcedLabor(origin, mfn, s232);
+  const layers = {
+    mfn: goods * mfn / 100,
+    china301: goods * s301 / 100,
+    forcedLabor: goods * fl.rate / 100,
+    s232: goods * s232 / 100
+  };
+  const duty = layers.mfn + layers.china301 + layers.forcedLabor + layers.s232;
+
+  const informal = entry !== "formal";
+  const informalFlat = entry === "informal_auto" ? RATES.informal_entry.automated
+    : entry === "informal_manual" ? RATES.informal_entry.manual : RATES.informal_entry.prepared_by_cbp;
+  let mpf = informal ? informalFlat : Math.min(Math.max(goods * RATES.mpf.rate_pct / 100, RATES.mpf.min), RATES.mpf.max);
+  if (goods <= 0) mpf = 0;
+  const hmf = (mode === "ocean" && goods > 0) ? goods * RATES.hmf.rate_pct / 100 : 0;
+  const insurance = insurancePct / 100 * (goods + freight);
+  const landed = goods + freight + insurance + duty + mpf + hmf + broker + otherFees;
+
+  const warnings = [];
+  if (!informal && goods > 0 && goods * RATES.mpf.rate_pct / 100 < RATES.mpf.min) {
+    warnings.push("Entered value is below " + money(RATES.mpf.min / (RATES.mpf.rate_pct / 100))
+      + ", so the MPF floor of " + money(RATES.mpf.min) + " applies — on a small shipment the floor is a real per-unit cost.");
+  }
+  if (!informal && goods > 0 && goods * RATES.mpf.rate_pct / 100 > RATES.mpf.max) {
+    warnings.push("MPF is capped at " + money(RATES.mpf.max) + " per entry; the percentage stops at "
+      + money(RATES.mpf.max / (RATES.mpf.rate_pct / 100)) + " of entered value.");
+  }
+  if (informal && goods > RATES.informal_entry.max_shipment_value) {
+    warnings.push("Informal entry is limited to " + money(RATES.informal_entry.max_shipment_value)
+      + " of shipment value (19 CFR 143.21(a)); this order has to be filed formally.");
+  }
+  if (mode === "air") warnings.push("Air freight pays no HMF: the 0.125% harbour fee is charged on vessel cargo only.");
+  if (fl.mode === "s232-exempt") warnings.push(fl.note);
+
+  return {
+    fob, units, mfn, s301, s232, origin, freight, insurance, broker, otherFees, informal,
+    goods, duty, layers, mpf, hmf, landed,
+    per: {
+      goods: goods / units, freight: freight / units, insurance: insurance / units,
+      mfn: layers.mfn / units, china301: layers.china301 / units,
+      forcedLabor: layers.forcedLabor / units, s232: layers.s232 / units,
+      mpf: mpf / units, hmf: hmf / units, broker: broker / units, other: otherFees / units,
+      duty: duty / units, landed: landed / units
+    },
+    flRate: fl.rate,
+    dutyPct: goods > 0 ? duty / goods * 100 : 0,
+    warnings
+  };
+}
+
+function readInputs() {
+  return {
+    fob: num($("fob")), units: num($("units"), 1), mfn: num($("mfn")),
+    s301: parseFloat($("s301").value) || 0, s232: num($("s232")),
+    origin: $("origin").value, freight: num($("freight")),
+    insurancePct: num($("insurance")), broker: num($("broker")),
+    otherFees: num($("other")), mode: $("mode").value, entry: $("entry").value
+  };
+}
+
+function quote() { return quoteFrom(readInputs()); }
+
+function priceFor(landedUnit, opts) {
+  const fee = Math.min(Math.max(opts.feePct || 0, 0), 80) / 100;
+  const fixed = Math.max(0, opts.fixed || 0);
+  const fulfill = Math.max(0, opts.fulfillment || 0);
+  const margin = Math.min(Math.max(opts.marginPct || 0, 0), 80);
+  const base = Math.max(0, landedUnit) + fulfill + fixed;
+  const den = 1 - fee - margin / 100;
+  const required = den > 0 ? base / den : null;
+  const recommended = required === null ? null : roundUp99(required);
+  const price = (opts.retail > 0) ? round2(opts.retail) : recommended;
+  const profit = price === null ? 0 : price * (1 - fee) - fixed - fulfill - Math.max(0, landedUnit);
+  const ladder = [10, 15, 20, 25, 30, 35, 40].map((m) => {
+    const d = 1 - fee - m / 100;
+    if (d <= 0) return { margin: m, required: null, price: null, profit: null };
+    const req = base / d;
+    const p = roundUp99(req);
+    return { margin: m, required: round2(req), price: p,
+             profit: round2(p * (1 - fee) - fixed - fulfill - Math.max(0, landedUnit)) };
+  });
+  return {
+    feePct: round2(fee * 100), fixed, fulfillment: fulfill, marginAsked: margin,
+    breakEven: 1 - fee > 0 ? round2(base / (1 - fee)) : null,
+    required: required === null ? null : round2(required),
+    recommended, price, profit: round2(profit),
+    marginRealised: price ? round2(profit / price * 100) : 0,
+    roi: landedUnit > 0 ? round2(profit / landedUnit * 100) : 0,
+    maxLanded: price === null ? null : round2(price * (1 - fee - margin / 100) - fixed - fulfill),
+    impossible: required === null,
+    ladder
+  };
+}
+
+function render() {
+  const q = quote();
+  const channel = CHANNELS[$("channel").value] || CHANNELS.amazon_fba;
+  const fbaFee = channel.fulfillment ? Math.max(0, num($("fbaFee"))) : 0;
+  const p = priceFor(q.per.landed, {
+    feePct: channel.pct, fixed: channel.fixed, fulfillment: fbaFee,
+    marginPct: num($("marginPct"), 25), retail: num($("retail"))
+  });
+
+  $("landed").textContent = money(q.per.landed);
+  const rows = [
+    ["Goods (FOB)", q.per.goods],
+    ["Freight", q.per.freight],
+    ["Insurance", q.per.insurance],
+    ["MFN duty", q.per.mfn],
+    ["China Section 301", q.per.china301],
+    ["Forced-labour Section 301", q.per.forcedLabor]
+  ];
+  if (q.per.s232 > 0) rows.push(["Section 232", q.per.s232]);
+  rows.push(["MPF", q.per.mpf], ["HMF", q.per.hmf], ["Broker", q.per.broker], ["Other entry fees", q.per.other]);
+  let html = "<thead><tr><th>Per unit</th><th class='num'>Amount</th><th class='num'>Share</th></tr></thead><tbody>";
+  rows.forEach(([label, value]) => {
+    html += "<tr><td>" + label + "</td><td class='num'>" + money(value) + "</td><td class='num'>"
+      + (q.per.landed > 0 ? pct(value / q.per.landed * 100, 1) : "—") + "</td></tr>";
+  });
+  html += "<tr class='total'><td>Landed a unit</td><td class='num'>" + money(q.per.landed)
+    + "</td><td class='num'>100.0%</td></tr>";
+  html += "<tr><td>Duty and fees, share of FOB</td><td class='num'>" + money(q.per.duty)
+    + "</td><td class='num'>" + pct(q.dutyPct) + "</td></tr>";
+  $("costTable").innerHTML = html;
+
+  $("bars").innerHTML = [
+    ["Goods", q.per.goods], ["Freight and entry fees", q.per.freight + q.per.insurance + q.per.broker + q.per.other],
+    ["Duty (all layers)", q.per.duty], ["MPF and HMF", q.per.mpf + q.per.hmf]
+  ].map(([label, value]) => {
+    const share = q.per.landed > 0 ? Math.min(100, value / q.per.landed * 100) : 0;
+    return "<div class='bar'><span style='width:130px'>" + label + "</span><span class='track'><span class='fill' style='width:"
+      + share.toFixed(1) + "%'></span></span><span style='width:44px;text-align:right'>" + share.toFixed(0) + "%</span></div>";
+  }).join("");
+
+  $("warnings").innerHTML = q.warnings.length
+    ? "<div class='warn'>" + q.warnings.map((w) => "<p>" + w + "</p>").join("") + "</div>" : "";
+
+  $("priceLabel").textContent = channel.label + " · " + pct(p.feePct, 2) + " fee"
+    + (p.fulfillment ? " + " + money(p.fulfillment) + " fulfilment" : "") + " · " + pct(p.marginAsked, 0) + " margin";
+
+  if (p.impossible) {
+    $("price").textContent = "no price works";
+    $("priceTable").innerHTML = "<tr><td>A fee of " + pct(p.feePct, 2) + " plus a " + pct(p.marginAsked, 0)
+      + " margin leaves nothing: no price can deliver both.</td></tr>";
+    $("ladderWrap").style.display = "none";
+    return;
+  }
+  $("ladderWrap").style.display = "";
+  $("price").textContent = money(p.price);
+  $("priceTable").innerHTML = "<thead><tr><th>Step</th><th class='num'>Amount</th></tr></thead><tbody>"
+    + "<tr><td>Landed cost a unit</td><td class='num'>" + money(q.per.landed) + "</td></tr>"
+    + (p.fulfillment ? "<tr><td>Fulfilment fee</td><td class='num'>" + money(p.fulfillment) + "</td></tr>" : "")
+    + "<tr><td>Break-even list price</td><td class='num'>" + money(p.breakEven) + "</td></tr>"
+    + "<tr><td>Required list price</td><td class='num'>" + money(p.required) + "</td></tr>"
+    + "<tr><td>Channel fee at that price</td><td class='num'>" + money(p.price * p.feePct / 100 + p.fixed) + "</td></tr>"
+    + "<tr class='total'><td>Profit a unit</td><td class='num'>" + money(p.profit) + " (" + pct(p.marginRealised) + ")</td></tr>"
+    + "<tr><td>Return on the landed cost</td><td class='num'>" + pct(p.roi) + "</td></tr></tbody>";
+
+  let ladder = "<thead><tr><th>Target margin</th><th class='num'>Required</th><th class='num'>List at .99</th><th class='num'>Profit</th></tr></thead><tbody>";
+  p.ladder.forEach((row) => {
+    ladder += "<tr" + (row.margin === Math.round(p.marginAsked) ? " class='total'" : "") + "><td>" + row.margin + "%</td><td class='num'>"
+      + money(row.required) + "</td><td class='num'>" + money(row.price) + "</td><td class='num'>" + money(row.profit) + "</td></tr>";
+  });
+  ladder += "</tbody>";
+  $("ladder").innerHTML = ladder;
+}
+
+function init() {
+  $("origin").innerHTML = Object.keys(ORIGINS).map((k) =>
+    "<option value='" + k + "'" + (k === "CN" ? " selected" : "") + ">" + ORIGINS[k].label + "</option>").join("");
+  $("presets").innerHTML = Object.keys(PRESETS).map((name) =>
+    "<button type='button' data-preset='" + name + "'>" + name + "</button>").join("");
+  $("presets").addEventListener("click", (event) => {
+    const name = event.target.getAttribute("data-preset");
+    if (!name) return;
+    const s = PRESETS[name];
+    $("fob").value = s.fob.toFixed(2);
+    $("units").value = s.units;
+    $("mfn").value = s.mfn;
+    $("s301").value = String(s.s301);
+    $("origin").value = s.origin;
+    $("freight").value = s.freight;
+    $("fbaFee").value = s.fbaFee.toFixed(2);
+    $("s232").value = 0;
+    $("retail").value = "";
+    render();
+  });
+  document.querySelectorAll("input, select").forEach((el) => {
+    el.addEventListener("input", () => {
+      if (el.id === "origin") {
+        const o = ORIGINS[el.value];
+        $("originNote").textContent = o && o.note ? o.note : "";
+      }
+      render();
+    });
+    el.addEventListener("change", render);
+  });
+  $("originNote").textContent = ORIGINS.CN.note;
+  render();
+}
+
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
